@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Edge cases</title>
+        <style>
+            body {
+                margin: 40px;
+                background: #fff;
+            }
+            button {
+                display: block;
+                margin: 0 0 30px;
+                padding: 10px 20px;
+                border: 0;
+                font: 16px sans-serif;
+                color: #000;
+                background: #eee;
+            }
+            .ghost {
+                color: #555;
+                background: transparent;
+            }
+            .dark {
+                background: #444;
+            }
+            #yellow {
+                display: block;
+                margin: 0 0 30px;
+                background: #fff;
+            }
+            #yellow::placeholder {
+                color: rgb(255 255 0);
+                opacity: 1;
+            }
+            .faint {
+                color: #ccc;
+                background: #fff;
+            }
+            .wrap {
+                position: relative;
+                width: max-content;
+            }
+            #cover {
+                position: absolute;
+                inset: 0;
+                background: #000;
+            }
+        </style>
+    </head>
+    <body>
+        <div><button class="ghost">On white</button></div>
+        <div class="dark"><button class="ghost">On dark</button></div>
+        <input id="yellow" placeholder="Yellow" />
+        <button id="native" class="faint" disabled>Sold out</button>
+        <fieldset disabled><button id="inherited" class="faint small">Send</button></fieldset>
+        <button id="picture">
+            <img
+                alt="Search"
+                width="20"
+                height="20"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E"
+            />
+        </button>
+        <div class="wrap">
+            <button id="covered">Under a banner</button>
+            <div id="cover"></div>
+        </div>
+        <button id="vanishing" class="gone">Gone</button>
+        <div id="shop"><button class="buy">Buy</button></div>
+        <script>
+            new MutationObserver(([{ target }]) => target.remove()).observe(document.querySelector('#vanishing'), {
+                attributeFilter: ['disabled'],
+            });
+
+            if (matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.querySelector('#shop').insertAdjacentHTML('afterbegin', '<button class="buy">Promo</button>');
+            }
+        </script>
+    </body>
+</html>

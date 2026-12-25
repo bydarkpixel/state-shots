@@ -1,40 +1,208 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fixture & "test"</title><style>
-body{background:#fff;color:#000;font:16px sans-serif;margin:40px}
-body>*{display:block;margin:0 0 30px}
-button,a.b{border:0;padding:10px 20px;font:16px sans-serif;width:max-content}
-[hidden]{display:none!important}
-#good{background:#000;color:#fff}
-#grey{background:#fff;color:#777}
-#hover{background:#fff;color:#000}#hover:hover{background:#000}
-#nofocus{background:#eee;color:#000}#nofocus:focus{outline:0}
-#alpha{background:#fff;color:rgb(0 0 0/.5)}
-#fade{background:#fff;color:#000}#fade span{opacity:.5}
-#oklch{background:oklch(1 0 0);color:oklch(0 0 0)}
-#grad{background:linear-gradient(90deg,#000,#fff);color:#fff}
-#clip{background:linear-gradient(90deg,#000,#333);background-clip:text;color:transparent}
-#sr{background:#fff;color:#000}#sr span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);color:#fff}
-#big{background:#fff;color:#888;font-size:28px}
-#icon{background:#fff;color:#fff}#icon:hover{background:#000}
-#press{background:#fff;color:#000}#press:active{color:#fff}
-#off:disabled{background:#fff;color:#ccc}
-.group #child{background:#fff;color:#000}.group:hover #child{color:#fff}
-#hint{border:1px solid #000;padding:10px;background:#fff;color:#000}#hint::placeholder{color:#aaa;opacity:1}
-#native{color:#000}
-#slow{border:1px solid #000;padding:10px;background:#fff;color:#000;transition:all 2s!important}#slow::placeholder{color:#767676}
-.float{border:1px solid #000;padding:10px;background:#fff}.float::placeholder{color:transparent}.float:focus::placeholder{color:#999}
-.ease{background:#fff;color:#000;transition:all 2s!important}.ease:hover{background:#000;color:#fff}
-@media (prefers-color-scheme:dark){body{background:#000}#theme{color:#000;background:#111}}
-html.night #cls{color:#fff}
-#theme,#cls{background:#fff;color:#000}
-@media (prefers-color-scheme:dark){#theme{color:#000;background:#111}}
-</style></head><body>
-<button id="good" class="good">Good</button><button id="grey" class="grey">Grey</button><button id="hover" class="hover">Hover</button><button id="nofocus" class="nofocus">No focus</button>
-<button id="alpha" class="alpha">Alpha</button><button id="fade" class="fade"><span>Fade</span></button><button id="oklch" class="oklch">Oklch</button><button id="grad" class="grad">Gradient text runs over it</button>
-<button id="clip" class="clip">Clipped</button><button id="sr" class="sr"><span>Hidden words</span>Shown</button><button id="big" class="big">Big</button>
-<button id="icon" class="icon" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M0 0h20v20H0z" fill="currentColor"/></svg></button>
-<button id="press" class="press">Press</button><button id="off" class="off">Off</button><div class="group"><button id="child" class="child">Child</button></div>
-<input id="hint" placeholder="Your email"><input id="slow" class="slow" placeholder="Your name"><input id="float" class="float" placeholder="Name"><button id="ease" class="ease">Ease</button><select id="native"><option>Slovakia</option></select>
-<button id="theme" class="theme">Theme</button><button id="cls" class="cls">Class</button>
-<a class="b" href="#1" id="xss"><b>&lt;img src=x onerror=alert(1)&gt;</b></a>
-<button hidden>Never</button><button class="t">Twin</button><button class="t">Twin 2</button>
-</body></html>
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Fixture & "test"</title>
+        <style>
+            body {
+                background: #fff;
+                color: #000;
+                font: 16px sans-serif;
+                margin: 40px;
+            }
+            body > * {
+                display: block;
+                margin: 0 0 30px;
+            }
+            button,
+            a.b {
+                border: 0;
+                padding: 10px 20px;
+                font: 16px sans-serif;
+                width: max-content;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            #good {
+                background: #000;
+                color: #fff;
+            }
+            #grey {
+                background: #fff;
+                color: #777;
+            }
+            #hover {
+                background: #fff;
+                color: #000;
+            }
+            #hover:hover {
+                background: #000;
+            }
+            #nofocus {
+                background: #eee;
+                color: #000;
+            }
+            #nofocus:focus {
+                outline: 0;
+            }
+            #alpha {
+                background: #fff;
+                color: rgb(0 0 0/0.5);
+            }
+            #fade {
+                background: #fff;
+                color: #000;
+            }
+            #fade span {
+                opacity: 0.5;
+            }
+            #oklch {
+                background: oklch(1 0 0);
+                color: oklch(0 0 0);
+            }
+            #grad {
+                background: linear-gradient(90deg, #000, #fff);
+                color: #fff;
+            }
+            #clip {
+                background: linear-gradient(90deg, #000, #333);
+                background-clip: text;
+                color: transparent;
+            }
+            #sr {
+                background: #fff;
+                color: #000;
+            }
+            #sr span {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                color: #fff;
+            }
+            #big {
+                background: #fff;
+                color: #888;
+                font-size: 28px;
+            }
+            #icon {
+                background: #fff;
+                color: #fff;
+            }
+            #icon:hover {
+                background: #000;
+            }
+            #press {
+                background: #fff;
+                color: #000;
+            }
+            #press:active {
+                color: #fff;
+            }
+            #off:disabled {
+                background: #fff;
+                color: #ccc;
+            }
+            .group #child {
+                background: #fff;
+                color: #000;
+            }
+            .group:hover #child {
+                color: #fff;
+            }
+            #hint {
+                border: 1px solid #000;
+                padding: 10px;
+                background: #fff;
+                color: #000;
+            }
+            #hint::placeholder {
+                color: #aaa;
+                opacity: 1;
+            }
+            #native {
+                color: #000;
+            }
+            #slow {
+                border: 1px solid #000;
+                padding: 10px;
+                background: #fff;
+                color: #000;
+                transition: all 2s !important;
+            }
+            #slow::placeholder {
+                color: #767676;
+            }
+            .float {
+                border: 1px solid #000;
+                padding: 10px;
+                background: #fff;
+            }
+            .float::placeholder {
+                color: transparent;
+            }
+            .float:focus::placeholder {
+                color: #999;
+            }
+            .ease {
+                background: #fff;
+                color: #000;
+                transition: all 2s !important;
+            }
+            .ease:hover {
+                background: #000;
+                color: #fff;
+            }
+            @media (prefers-color-scheme: dark) {
+                body {
+                    background: #000;
+                }
+                #theme {
+                    color: #000;
+                    background: #111;
+                }
+            }
+            html.night #cls {
+                color: #fff;
+            }
+            #theme,
+            #cls {
+                background: #fff;
+                color: #000;
+            }
+            @media (prefers-color-scheme: dark) {
+                #theme {
+                    color: #000;
+                    background: #111;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <button id="good" class="good">Good</button><button id="grey" class="grey">Grey</button
+        ><button id="hover" class="hover">Hover</button><button id="nofocus" class="nofocus">No focus</button>
+        <button id="alpha" class="alpha">Alpha</button><button id="fade" class="fade"><span>Fade</span></button
+        ><button id="oklch" class="oklch">Oklch</button
+        ><button id="grad" class="grad">Gradient text runs over it</button>
+        <button id="clip" class="clip">Clipped</button><button id="sr" class="sr"><span>Hidden words</span>Shown</button
+        ><button id="big" class="big">Big</button>
+        <button id="icon" class="icon" aria-label="Close">
+            <svg width="20" height="20" viewBox="0 0 20 20"><path d="M0 0h20v20H0z" fill="currentColor" /></svg>
+        </button>
+        <button id="press" class="press">Press</button><button id="off" class="off">Off</button>
+        <div class="group"><button id="child" class="child">Child</button></div>
+        <input id="hint" placeholder="Your email" /><input id="slow" class="slow" placeholder="Your name" /><input
+            id="float"
+            class="float"
+            placeholder="Name"
+        /><button id="ease" class="ease">Ease</button
+        ><select id="native">
+            <option>Slovakia</option>
+        </select>
+        <button id="theme" class="theme">Theme</button><button id="cls" class="cls">Class</button>
+        <a class="b" href="#1" id="xss"><b>&lt;img src=x onerror=alert(1)&gt;</b></a>
+        <button hidden>Never</button><button class="t">Twin</button><button class="t">Twin 2</button>
+    </body>
+</html>

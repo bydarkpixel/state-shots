@@ -1,0 +1,171 @@
+:root {
+    color-scheme: light;
+    --line: #dcdfe3;
+    --ink: #16191d;
+    --soft: #59616b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 32px;
+    background: #f4f5f6;
+    color: var(--ink);
+    font:
+        14px/1.45 ui-sans-serif,
+        system-ui,
+        sans-serif;
+}
+
+h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+}
+
+h2 {
+    margin: 32px 0 0;
+    font-size: 17px;
+}
+
+p {
+    margin: 0;
+}
+
+small,
+.lead,
+.url {
+    color: var(--soft);
+}
+
+.url {
+    overflow-wrap: anywhere;
+}
+
+label {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+    cursor: pointer;
+}
+
+.scroll {
+    margin-top: 14px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+}
+
+table {
+    min-width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 12px;
+    text-align: left;
+    vertical-align: top;
+}
+
+thead th {
+    border-bottom: 1px solid var(--line);
+    color: var(--soft);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+tbody th {
+    width: 210px;
+    min-width: 170px;
+    font-weight: 400;
+}
+
+tbody th b {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+tr.first > * {
+    border-top: 1px solid var(--line);
+}
+
+tbody tr.first:first-child > * {
+    border-top: 0;
+}
+
+code {
+    display: block;
+    margin-top: 2px;
+    color: var(--soft);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.theme,
+.none {
+    color: var(--soft);
+    font-size: 12px;
+}
+
+img {
+    display: block;
+    max-width: 260px;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.fail img {
+    outline: 2px solid #c5221f;
+    outline-offset: 1px;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 260px;
+    margin-top: 8px;
+}
+
+.tag {
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.good {
+    background: #e2f3e7;
+    color: #14562b;
+}
+
+.bad {
+    background: #fbe3e1;
+    color: #97150f;
+    font-weight: 600;
+}
+
+.info {
+    background: #eceef0;
+    color: #474e57;
+}
+
+.warn {
+    margin: 12px 0 0;
+    padding: 10px 12px 10px 28px;
+    border-radius: 8px;
+    background: #fff4d6;
+    color: #5b4300;
+}
+
+body:has(#only-problems:checked) tr.clean {
+    display: none;
+}
