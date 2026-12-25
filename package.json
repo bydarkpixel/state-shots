@@ -1,0 +1,45 @@
+{
+  "name": "state-shots",
+  "version": "0.1.0",
+  "description": "See every button, link and field on a page in rest, hover, focus, pressed and disabled states, in light and dark theme, with measured WCAG contrast. No Storybook needed.",
+  "keywords": [
+    "hover",
+    "focus",
+    "focus-visible",
+    "contrast",
+    "wcag",
+    "accessibility",
+    "a11y",
+    "dark-mode",
+    "screenshot",
+    "playwright",
+    "design-qa"
+  ],
+  "license": "MIT",
+  "author": "DarkPixel (https://dark-pixel.com)",
+  "homepage": "https://github.com/bydarkpixel/state-shots#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bydarkpixel/state-shots.git"
+  },
+  "bugs": "https://github.com/bydarkpixel/state-shots/issues",
+  "type": "module",
+  "bin": {
+    "state-shots": "bin/state-shots.js"
+  },
+  "exports": "./src/index.js",
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "playwright-core": "^1.48.0",
+    "pngjs": "^7.0.0"
+  }
+}
