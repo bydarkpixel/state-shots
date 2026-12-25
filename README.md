@@ -20,7 +20,7 @@ Contrast is measured on the rendered page, not guessed from CSS. Gradients, phot
 
 ## Install
 
-You need Node.js 20 or newer and a browser. An installed Chrome or Edge is used as is. If you have neither, run `npx playwright install chromium`.
+You need Node.js 20 or newer and a browser. An installed Chrome or Edge is used as is. If you have neither, run `npx playwright-core install chromium`.
 
 ```sh
 npm install --save-dev github:bydarkpixel/state-shots
@@ -42,7 +42,7 @@ The `state-shots` folder then has:
 | File | What it is |
 | --- | --- |
 | `index.html` | the report, with a filter for problems |
-| `sheet.png` | the same table as one picture |
+| `sheet.png` | the same table as one picture, up to 16,000 px tall |
 | `report.json` | all numbers, for scripts |
 | `shots/` | single pictures |
 
@@ -70,7 +70,7 @@ The `state-shots` folder then has:
 | `--wait <ms>` | pause after loading | 500 |
 | `--browser <path>` | browser program to use | found by itself |
 | `--out <folder>` | where to save | `state-shots` |
-| `--fail` | exit code 1 when problems are found | off |
+| `--fail` | exit code 1 when problems are found, 2 when a page has no controls to check | off |
 
 ### From code
 
@@ -85,9 +85,21 @@ const { summary, pages } = await stateShots(['http://localhost:3000'], { themes:
 - Controls with the same classes and the same look at rest are shown once, with a count. If two of them differ only on hover, use `--select` to check both.
 - States are switched on through the browser's own tools, as in DevTools. Nothing is clicked and no form is sent. Styles added by JavaScript on `mouseenter` do not appear.
 - Disabled controls are shown with their contrast but never fail, because WCAG exempts them.
-- Gradient text (`background-clip: text`), text inside images, and controls that move by themselves are marked for a check by eye.
+- Some controls cannot be measured and are marked for a check by eye: gradient text (`background-clip: text`), buttons with only a picture or an icon font, and controls that move by themselves or are covered by something else.
+- A text field without a focus style is reported, although its blinking cursor may be enough for WCAG.
 - Content inside iframes and shadow DOM is not checked.
 - A clean report is not a full accessibility audit.
+
+## Development
+
+```sh
+npm ci
+npx playwright-core install chromium
+npm run lint
+npm test
+```
+
+`src/cli.js` reads the command, `src/capture-page.js` runs the check, and `src/in-page/` holds the code that runs inside the checked page.
 
 ## License
 
