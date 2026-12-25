@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moving</title><style>
+body{margin:0;background:#fff}button{display:block;margin:20px;padding:10px;border:0;font:16px sans-serif;color:#fff;background:#000}
+.space{height:3000px}.late{height:0}.restless{position:relative;color:#777;background:#fff}
+</style></head><body><div class="space"></div><div class="late"></div><button class="a">Pushed down</button><div class="space"></div><button class="restless">Restless</button>
+<script>
+document.documentElement.style.overflowAnchor = 'none';
+// Late content arrives a moment after the button is centred for the first time.
+let sent = false;
+addEventListener('scroll', () => {
+  const y = document.querySelector('.a').getBoundingClientRect().y;
+  if (!sent && y > 350 && y < 550) { sent = true; setTimeout(() => { document.querySelector('.late').style.height = '400px'; }, 400); }
+});
+let n = 0;
+setInterval(() => { document.querySelector('.restless').style.left = `${(n++ % 20) * 9}px`; }, 30);
+</script></body></html>
