@@ -18,6 +18,8 @@ export async function capturePage(browser, url, options, onProgress = () => {}) 
         const warnings = [];
 
         try {
+            await rememberControls(session.page, controls);
+
             for (const control of controls) {
                 const captured = await captureControl(session, control, options.states);
 
@@ -63,6 +65,12 @@ async function discoverControls({ context, page }, url, options) {
 
         throw error;
     }
+}
+
+function rememberControls(page, controls) {
+    const selectors = controls.map(({ path }) => path);
+
+    return page.evaluate((args) => window.__stateShots.remember(args), selectors);
 }
 
 /** Windows finish in any order, so the order of the themes is set in advance. */

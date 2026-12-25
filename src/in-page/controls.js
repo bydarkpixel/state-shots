@@ -7,6 +7,8 @@ export function installControlTools() {
     const LONGEST_LABEL = 60;
     const MAX_SCROLL_STEPS = 60;
 
+    const knownControls = new Map();
+
     /** Finds the visible controls and keeps one of each look. */
     function discover({ selector, max }) {
         const controlsByLook = new Map();
@@ -139,8 +141,28 @@ export function installControlTools() {
         root.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    function locate({ selector, shouldScroll }) {
+    /** Keeps the elements themselves: a path no longer fits when the page removes something before the control. */
+    function remember(selectors) {
+        for (const selector of selectors) {
+            knownControls.set(selector, document.querySelector(selector));
+        }
+    }
+
+    function findControl(selector) {
+        const known = knownControls.get(selector);
+
+        if (known?.isConnected) {
+            return known;
+        }
+
+        // The page may have drawn the control again, or another control may have taken its place.
         const element = document.querySelector(selector);
+
+        return [...knownControls.values()].includes(element) ? null : element;
+    }
+
+    function locate({ selector, shouldScroll }) {
+        const element = findControl(selector);
 
         if (!element) {
             return null;
@@ -154,7 +176,7 @@ export function installControlTools() {
         const cover = findCover(element);
 
         return {
-            path: selector,
+            path: getSelector(element),
             label: getLabel(element),
             box: { x, y, width, height },
             scroll: { x: scrollX, y: scrollY },
@@ -181,5 +203,5 @@ export function installControlTools() {
         return isRelated || isOwnLabel ? null : top;
     }
 
-    window.__stateShots = { ...window.__stateShots, discover, locate, scrollThroughPage };
+    window.__stateShots = { ...window.__stateShots, discover, remember, locate, scrollThroughPage };
 }

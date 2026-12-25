@@ -62,6 +62,21 @@ test('a control that disappears does not stop the check', () => {
     assert.ok(hasWarning('"Gone" was not found in the light theme'));
 });
 
+test('a control is still found after the page removes something before it', async () => {
+    // Two controls share one window, so the first one is gone when the second one is checked.
+    const { pages } = await stateShots([url], {
+        out: createOutputFolder(),
+        browser,
+        wait: 0,
+        select: '#vanishing, .buy',
+        themes: ['light'],
+    });
+    const buy = pages[0].controls.find(({ label }) => label === 'Buy');
+
+    assert.deepEqual(Object.keys(buy.themes.light), ['rest', 'hover', 'focus', 'active', 'disabled']);
+    assert.ok(!pages[0].warnings.some((warning) => warning.includes('"Buy"')));
+});
+
 test('a different control in the same place is pointed out', () => {
     assert.ok(hasWarning('"Buy" reads "Promo" in the dark theme'));
 });
