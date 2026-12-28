@@ -9,33 +9,14 @@ export function installControlTools() {
 
     const knownControls = new Map();
 
-    /** Finds the visible controls and keeps one of each look. */
-    function discover({ selector, max }) {
-        const controlsByLook = new Map();
-        const visibleControls = [...document.querySelectorAll(selector)].filter(isVisible);
-
-        for (const element of visibleControls) {
-            const look = describeLook(element);
-            const twin = controlsByLook.get(look);
-
-            if (twin) {
-                twin.count++;
-                continue;
-            }
-
-            controlsByLook.set(look, {
-                path: getSelector(element),
-                label: getLabel(element),
-                name: getName(element, 2),
-                count: 1,
-            });
-        }
-
-        return {
-            total: visibleControls.length,
-            looks: controlsByLook.size,
-            controls: [...controlsByLook.values()].slice(0, max),
-        };
+    /** Finds the visible controls. */
+    function discover(selector) {
+        return [...document.querySelectorAll(selector)].filter(isVisible).map((element) => ({
+            path: getSelector(element),
+            label: getLabel(element),
+            name: getName(element, 2),
+            look: describeLook(element),
+        }));
     }
 
     function isVisible(element) {
