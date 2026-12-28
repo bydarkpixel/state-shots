@@ -67,7 +67,7 @@ The `state-shots` folder then has:
 | `--themes <list>` | `light,dark` | both |
 | `--max <n>` | different controls per page | 20 |
 | `--width <px>` | window width | 1280 |
-| `--hide <css>` | remove cookie banners and chat widgets, can repeat | |
+| `--hide <css>` | remove cookie banners and chat widgets, can repeat; an invalid selector stops the check | |
 | `--css <file>` | extra CSS for the page | |
 | `--wait <ms>` | pause after loading | 500 |
 | `--browser <path>` | browser program to use | found by itself |

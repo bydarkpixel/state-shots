@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { readArguments } from '../src/arguments.js';
 import { main } from '../src/cli.js';
+import { stateShots } from '../src/index.js';
 import { browser, createOutputFolder, fixturePath } from './support.js';
 
 const fixture = fixturePath('page.html');
@@ -81,4 +82,31 @@ test('--fail sets the exit code', async () => {
     ]);
 
     assert.deepEqual(exitCodes, [1, 0, 0, 2]);
+});
+
+test('an invalid --hide selector is named and does not switch off the others', async () => {
+    function check(...hide) {
+        return stateShots([pathToFileURL(fixture).href], {
+            out: createOutputFolder(),
+            browser,
+            wait: 0,
+            select: '#good, #grey, #hover',
+            themes: ['light'],
+            states: ['rest'],
+            hide,
+        });
+    }
+
+    for (const selector of ['..oops', '[class*=chat', '']) {
+        await assert.rejects(check('#grey', selector), {
+            message: `--hide: "${selector}" is not a valid CSS selector`,
+        });
+    }
+
+    const { pages } = await check('#grey', '#nope, #hover::before, #hover');
+
+    assert.deepEqual(
+        pages[0].controls.map(({ label }) => label),
+        ['Good'],
+    );
 });
