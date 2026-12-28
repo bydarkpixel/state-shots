@@ -60,7 +60,9 @@ export function installControlTools() {
             getClassName(element),
             isDisabled(element),
             Boolean(element.innerText?.trim()),
-            describeBackdrop(element),
+            element.matches(':placeholder-shown'),
+            describeBackdrop(element.parentElement),
+            getOpacity(element),
             style.color,
             style.backgroundColor,
             style.backgroundImage,
@@ -68,12 +70,48 @@ export function installControlTools() {
             style.borderRadius,
             style.fontSize,
             style.fontWeight,
+            ...describeContent(element),
         ].join('|');
     }
 
-    /** The background that shows through a transparent control. */
+    /** The different looks of the texts and icons inside, without repeats: a longer text is not another look. */
+    function describeContent(control) {
+        const looks = [control, ...control.querySelectorAll('*')].filter(isPainted).map((element) => {
+            const { color, fill, stroke, fontSize, fontWeight } = getComputedStyle(element);
+
+            return [color, fill, stroke, fontSize, fontWeight, getOpacity(element), describeBackdrop(element)].join(
+                ' ',
+            );
+        });
+
+        return [...new Set(looks)].sort();
+    }
+
+    /** True for an element with its own text and for every part of an icon. */
+    function isPainted(element) {
+        const hasOwnText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.data.trim());
+
+        return (
+            (hasOwnText || element instanceof SVGElement) &&
+            element.localName !== 'option' &&
+            element.checkVisibility({ visibilityProperty: true })
+        );
+    }
+
+    /** Opacity multiplies on the way down, so the parents count too. */
+    function getOpacity(element) {
+        let opacity = 1;
+
+        for (let current = element; current; current = current.parentElement) {
+            opacity *= Number(getComputedStyle(current).opacity);
+        }
+
+        return opacity;
+    }
+
+    /** The background of the element, or the one that shows through it. */
     function describeBackdrop(element) {
-        for (let current = element.parentElement; current; current = current.parentElement) {
+        for (let current = element; current; current = current.parentElement) {
             const { backgroundColor, backgroundImage } = getComputedStyle(current);
 
             if (backgroundColor !== 'rgba(0, 0, 0, 0)' || backgroundImage !== 'none') {
