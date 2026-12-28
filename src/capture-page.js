@@ -8,22 +8,28 @@ const CONTROLS_WORTH_A_WINDOW = 6;
 
 /** Finds the controls of one page and captures them in every theme, in several windows at once. */
 export async function capturePage(browser, url, options, onProgress = () => {}) {
-    const firstWindow = await openPage(browser, url, options.themes[0], options);
-    const result = await discoverControls(firstWindow, url, options);
+    const firstWindows = await waitForAll(options.themes.map((theme) => openPage(browser, url, theme, options)));
+    const result = await discoverControls(firstWindows, url, options);
     const total = result.controls.length * options.themes.length;
     let done = 0;
 
-    const windows = planWindows(result.controls, options.themes).map(async ({ theme, controls }, index) => {
-        const session = index === 0 ? firstWindow : await openPage(browser, url, theme, options);
+    const windows = planWindows(result.controls, options.themes).map(async ({ theme, controls, isFirst }) => {
+        const session = isFirst
+            ? firstWindows[options.themes.indexOf(theme)]
+            : await openPage(browser, url, theme, options);
         const warnings = [];
 
         try {
             await rememberControls(session.page, controls);
 
             for (const control of controls) {
-                const captured = await captureControl(session, control, options.states);
+                const isShown = theme in control.themes;
+                const captured = isShown ? await captureControl(session, control, options.states) : { isMissing: true };
 
-                control.themes[theme] = captured.cells ?? {};
+                if (isShown) {
+                    control.themes[theme] = captured.cells ?? {};
+                }
+
                 warnings.push(...describeTrouble(control, theme, captured));
                 done++;
                 onProgress(`${done}/${total}`);
@@ -40,31 +46,65 @@ export async function capturePage(browser, url, options, onProgress = () => {}) 
     return result;
 }
 
-async function discoverControls({ context, page }, url, options) {
-    try {
-        const { total, looks, controls } = await page.evaluate((args) => window.__stateShots.discover(args), {
-            selector: options.select,
-            max: options.max,
-        });
-        const warnings = [];
+/** Looks in every theme, because a control may be visible in only one of them. */
+async function discoverControls(windows, url, options) {
+    const controlsPerTheme = await waitForAll(
+        windows.map(({ page }) => page.evaluate((selector) => window.__stateShots.discover(selector), options.select)),
+    );
+    const allControls = joinThemes(controlsPerTheme, options.themes);
+    const differentControls = groupByLook(allControls);
+    const controls = differentControls.slice(0, options.max);
+    const warnings = [];
 
-        if (looks > controls.length) {
-            warnings.push(`Showing ${controls.length} of ${looks} different controls. Use --max to see more.`);
+    if (differentControls.length > controls.length) {
+        warnings.push(
+            `Showing ${controls.length} of ${differentControls.length} different controls. Use --max to see more.`,
+        );
+    }
+
+    return {
+        url,
+        controls,
+        warnings,
+        title: await windows[0].page.title(),
+        total: allControls.length,
+        looks: differentControls.length,
+    };
+}
+
+/** A control in the same place of the page is the same control in every theme. */
+function joinThemes(controlsPerTheme, themes) {
+    const controlsByPath = new Map();
+
+    for (const [index, theme] of themes.entries()) {
+        for (const { look, ...control } of controlsPerTheme[index]) {
+            const known = controlsByPath.get(control.path) ?? { ...control, looks: {} };
+
+            known.looks[theme] = look;
+            controlsByPath.set(control.path, known);
+        }
+    }
+
+    return [...controlsByPath.values()];
+}
+
+/** Keeps one of the controls that look the same in every theme. */
+function groupByLook(allControls) {
+    const controlsByLook = new Map();
+
+    for (const { looks, ...control } of allControls) {
+        const look = JSON.stringify(looks);
+        const twin = controlsByLook.get(look);
+
+        if (twin) {
+            twin.count++;
+            continue;
         }
 
-        return {
-            url,
-            controls: controls.map((control) => ({ ...control, themes: emptyThemes(options.themes) })),
-            warnings,
-            title: await page.title(),
-            total,
-            looks,
-        };
-    } catch (error) {
-        await context.close();
-
-        throw error;
+        controlsByLook.set(look, { ...control, count: 1, themes: emptyThemes(Object.keys(looks)) });
     }
+
+    return [...controlsByLook.values()];
 }
 
 function rememberControls(page, controls) {
@@ -73,12 +113,12 @@ function rememberControls(page, controls) {
     return page.evaluate((args) => window.__stateShots.remember(args), selectors);
 }
 
-/** Windows finish in any order, so the order of the themes is set in advance. */
+/** Only the themes that show the control. Windows finish in any order, so the order is set in advance. */
 function emptyThemes(themes) {
     return Object.fromEntries(themes.map((theme) => [theme, {}]));
 }
 
-/** Shares the controls of each theme between its windows. The first window has the first theme. */
+/** Shares the controls of each theme between its windows. The first window of each theme is already open. */
 function planWindows(controls, themes) {
     const allowed = Math.floor(MAX_WINDOWS / themes.length);
     const useful = Math.ceil(controls.length / CONTROLS_WORTH_A_WINDOW);
@@ -87,6 +127,7 @@ function planWindows(controls, themes) {
     return themes.flatMap((theme) =>
         Array.from({ length: windowsPerTheme }, (_, windowIndex) => ({
             theme,
+            isFirst: windowIndex === 0,
             controls: controls.filter((_control, index) => index % windowsPerTheme === windowIndex),
         })),
     );

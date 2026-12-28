@@ -84,7 +84,8 @@ const { summary, pages } = await stateShots(['http://localhost:3000'], { themes:
 
 ## Good to know
 
-- Controls with the same classes and the same look at rest are shown once, with a count. If two of them differ only on hover, use `--select` to check both.
+- Controls with the same classes and the same look at rest in every theme are shown once, with a count. If two of them differ only on hover, use `--select` to check both.
+- A control that is visible in only one theme is checked in that theme. A warning names the theme where it was not found.
 - States are switched on through the browser's own tools, as in DevTools. Nothing is clicked and no form is sent. Styles added by JavaScript on `mouseenter` do not appear.
 - Disabled controls are shown with their contrast but never fail, because WCAG exempts them.
 - Some controls cannot be measured. They get a warning and are marked for a check by eye: gradient text (`background-clip: text`), buttons with only a picture or an icon font, file fields, list boxes, and controls that move by themselves or are covered by something else.
