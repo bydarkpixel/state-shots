@@ -52,6 +52,18 @@ const ARGUMENTS = {
     version: { type: 'boolean', short: 'v' },
 };
 
+/** The computer itself, a private network, or a name kept for development. They rarely have a certificate. */
+const LOCAL_HOSTS = [
+    /^([\w-]+\.)*localhost$/i,
+    /^([\w-]+\.)+test$/i,
+    /^0\.0\.0\.0$/,
+    /^127(\.\d+){3}$/,
+    /^10(\.\d+){3}$/,
+    /^192\.168(\.\d+){2}$/,
+    /^172\.(1[6-9]|2\d|3[01])(\.\d+){2}$/,
+    /^\[::1\]$/,
+];
+
 export function readArguments(argv) {
     const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: ARGUMENTS });
 
@@ -128,7 +140,7 @@ function toUrl(target) {
         return pathToFileURL(resolve(target)).href;
     }
 
-    if (/^(localhost|127\.0\.0\.1)(:|\/|$)/.test(target)) {
+    if (isLocalAddress(target)) {
         return `http://${target}`;
     }
 
@@ -140,6 +152,12 @@ function toUrl(target) {
     }
 
     throw new Error(`"${target}" is not a web address or an existing file`);
+}
+
+function isLocalAddress(target) {
+    const [, host] = target.match(/^(\[[\da-f:]+\]|[\w.-]+)(:\d+)?([/?#]|$)/i) ?? [];
+
+    return LOCAL_HOSTS.some((pattern) => pattern.test(host));
 }
 
 function withoutUndefined(object) {
