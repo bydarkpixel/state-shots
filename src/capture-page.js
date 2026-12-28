@@ -28,6 +28,7 @@ export async function capturePage(browser, url, options, onProgress = () => {}) 
 
                 if (isShown) {
                     control.themes[theme] = captured.cells ?? {};
+                    control.isUnchecked ||= wasNotChecked(captured);
                 }
 
                 warnings.push(...describeTrouble(control, theme, captured));
@@ -101,7 +102,12 @@ function groupByLook(allControls) {
             continue;
         }
 
-        controlsByLook.set(look, { ...control, count: 1, themes: emptyThemes(Object.keys(looks)) });
+        controlsByLook.set(look, {
+            ...control,
+            count: 1,
+            isUnchecked: false,
+            themes: emptyThemes(Object.keys(looks)),
+        });
     }
 
     return [...controlsByLook.values()];
@@ -131,6 +137,11 @@ function planWindows(controls, themes) {
             controls: controls.filter((_control, index) => index % windowsPerTheme === windowIndex),
         })),
     );
+}
+
+/** Numbers of a covered or a moving control would be false, so there are none. */
+function wasNotChecked({ isMissing, hasMoved, coveredBy }) {
+    return Boolean(isMissing || hasMoved || coveredBy);
 }
 
 function describeTrouble(control, theme, captured) {

@@ -72,7 +72,17 @@ The `state-shots` folder then has:
 | `--wait <ms>` | pause after loading | 500 |
 | `--browser <path>` | browser program to use | found by itself |
 | `--out <folder>` | where to save | `state-shots` |
-| `--fail` | exit code 1 when problems are found, 2 when a page has no controls to check | off |
+| `--fail` | exit code 1 when problems are found, 2 when a page has no controls or a control could not be checked | off |
+
+With `--fail`, these exit codes are used:
+
+| Code | Meaning |
+| --- | --- |
+| 0 | no problems were found |
+| 1 | problems were found, even if the check is not complete |
+| 2 | the check is not complete: a page has no controls, or a control was covered, kept moving or disappeared in at least one theme |
+
+Code 2 also stands for a wrong option or a page that does not open. To get a complete check, remove the cover with `--hide` or choose other controls with `--select`. A control that is only marked for a check by eye, such as a picture button, does not change the code: its focus style is still checked.
 
 ### From code
 

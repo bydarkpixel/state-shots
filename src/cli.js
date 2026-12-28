@@ -42,19 +42,28 @@ async function run({ help, version, urls, options, fail }) {
     const { pages, summary } = await runWithProgress(urls, options);
 
     pages.forEach(printPage);
-    console.log(`\n${summary.controls} controls checked, ${summary.problems} with problems.`);
+    console.log(`\n${summary.controls} controls found, ${summary.problems} with problems.`);
+
+    if (summary.unchecked > 0) {
+        console.log(`${summary.unchecked} could not be checked, so the result is not complete. See the warnings.`);
+    }
+
     console.log(`Report: ${resolve(options.out ?? DEFAULTS.out, 'index.html')}`);
 
     return fail ? getExitCode(pages, summary) : EXIT_CODE.ok;
 }
 
-/** A page without controls is an error: a wrong selector must not look like a clean result. */
+/** A wrong selector or a cookie banner over the page must not look like a clean result. */
 function getExitCode(pages, summary) {
     if (pages.some(({ controls }) => controls.length === 0)) {
         return EXIT_CODE.error;
     }
 
-    return summary.problems > 0 ? EXIT_CODE.problemsFound : EXIT_CODE.ok;
+    if (summary.problems > 0) {
+        return EXIT_CODE.problemsFound;
+    }
+
+    return summary.unchecked > 0 ? EXIT_CODE.error : EXIT_CODE.ok;
 }
 
 function readVersion() {
