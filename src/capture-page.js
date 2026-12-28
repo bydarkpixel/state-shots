@@ -92,7 +92,9 @@ function planWindows(controls, themes) {
     );
 }
 
-function describeTrouble(control, theme, { isMissing, hasMoved, coveredBy, label }) {
+function describeTrouble(control, theme, captured) {
+    const { isMissing, hasMoved, coveredBy, label } = captured;
+    const note = findNote(captured);
     const name = `"${control.label || control.name}"`;
     const warnings = [];
 
@@ -114,7 +116,22 @@ function describeTrouble(control, theme, { isMissing, hasMoved, coveredBy, label
         );
     }
 
+    if (note) {
+        warnings.push(`${name} needs a check by eye in the ${theme} theme: ${note}.`);
+    }
+
     return warnings;
+}
+
+/** Why the numbers are not complete. A control that moves or is covered has its own warning. */
+function findNote({ cells = {}, hasMoved, coveredBy }) {
+    if (hasMoved || coveredBy) {
+        return null;
+    }
+
+    return Object.values(cells)
+        .map(({ note }) => note)
+        .find(Boolean);
 }
 
 /** Like Promise.all, but lets every window close before the first error is thrown. */

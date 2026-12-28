@@ -5,8 +5,14 @@
  */
 export function installRepaintTools() {
     const FIELDS = ['input', 'select', 'textarea'];
-    const FIELD_TYPES_WITHOUT_TEXT = ['checkbox', 'radio', 'range', 'color', 'file', 'image'];
+    const FIELD_TYPES_WITHOUT_TEXT = ['checkbox', 'radio', 'range', 'color'];
     const BUTTON_TYPES = ['submit', 'reset', 'button'];
+    const DEFAULT_BUTTON_LABELS = { submit: 'Submit', reset: 'Reset' };
+    const DATE_TYPES = ['date', 'datetime-local', 'month', 'week', 'time'];
+
+    // Nothing tells where these fields have their text, or which colours it has.
+    const FIELDS_FOR_THE_EYE = '[type="file"], [type="image"], select[multiple], select[size]:not([size="1"])';
+
     const LONGEST_SAMPLE = 40;
     const LARGEST_ICON = 64;
     const FAINTEST_OPACITY = 0.05;
@@ -35,7 +41,7 @@ export function installRepaintTools() {
         return {
             texts: [field, ...texts].filter(Boolean).map(({ sample, isLarge, rects }) => ({ sample, isLarge, rects })),
             icons: icons.map(({ rect }) => rect),
-            note: getNote({ control, hasGradientText, hasTargets: texts.length + icons.length > 0 }),
+            note: getNote({ control, hasGradientText, hasTargets: Boolean(field) || texts.length + icons.length > 0 }),
         };
     }
 
@@ -45,32 +51,56 @@ export function installRepaintTools() {
             return 'gradient text';
         }
 
+        const canBeEmpty =
+            isField(control) && !control.matches(FIELDS_FOR_THE_EYE) && !BUTTON_TYPES.includes(control.type);
+
         // A picture or an icon font. An empty field has nothing to read.
-        return hasTargets || isField(control) ? null : 'not measured';
+        return hasTargets || canBeEmpty ? null : 'not measured';
     }
 
-    /** The value or the placeholder of a form field. It has no text nodes, so CSS colours are used. */
-    function findFieldText(control, clip) {
-        const hasText = isField(control) && !FIELD_TYPES_WITHOUT_TEXT.includes(control.type);
+    /** The text on the screen. Some fields show one although their value is empty. */
+    function getFieldText(field) {
+        if (field.localName === 'select') {
+            return field.selectedOptions[0]?.label ?? '';
+        }
 
-        if (!hasText || !(control.value || control.placeholder)) {
+        if (DATE_TYPES.includes(field.type)) {
+            return field.value || `empty ${field.type}`;
+        }
+
+        if (field.type in DEFAULT_BUTTON_LABELS && !field.hasAttribute('value')) {
+            return DEFAULT_BUTTON_LABELS[field.type];
+        }
+
+        return field.value || field.placeholder || '';
+    }
+
+    /** The text of a form field. It has no text nodes, so CSS colours are used. */
+    function findFieldText(control, clip) {
+        if (!isField(control) || FIELD_TYPES_WITHOUT_TEXT.includes(control.type)) {
+            return null;
+        }
+
+        const text = getFieldText(control);
+
+        if (text === '' || control.matches(FIELDS_FOR_THE_EYE)) {
             return null;
         }
 
         const color = getFieldTextColor(control);
 
-        // Floating labels hide the placeholder on purpose until the field is in focus.
+        // Floating labels hide the placeholder or the empty date on purpose until the field is in focus.
         if (!control.value && isInvisible(color)) {
             return null;
         }
 
         const style = getComputedStyle(control);
         const line = getFirstLine(control, style);
-        const textLine = BUTTON_TYPES.includes(control.type) ? narrowToText(line, control.value, style) : line;
+        const textLine = BUTTON_TYPES.includes(control.type) ? narrowToText(line, text, style) : line;
         const rect = intersect(getMiddleBand(textLine), clip);
 
         return {
-            sample: (control.value || control.placeholder).slice(0, LONGEST_SAMPLE),
+            sample: text.slice(0, LONGEST_SAMPLE),
             isLarge: isLargeText(style),
             rects: [rect].filter(isMeasurable).map((visible) => toClip(visible, clip)),
             repaint: {
@@ -82,7 +112,7 @@ export function installRepaintTools() {
     }
 
     function getFieldTextColor(field) {
-        if (field.value) {
+        if (!field.matches(':placeholder-shown')) {
             return { color: getComputedStyle(field).webkitTextFillColor, opacity: 1 };
         }
 
@@ -363,7 +393,10 @@ export function installRepaintTools() {
     }
 
     function buildCss(mode) {
-        const placeholderRule = `[${FIELD_ATTRIBUTE}]::placeholder { color: transparent !important; }`;
+        const fieldRules = [
+            `[${FIELD_ATTRIBUTE}]::placeholder { color: transparent !important; }`,
+            `[${FIELD_ATTRIBUTE}]::-webkit-calendar-picker-indicator { visibility: hidden !important; }`,
+        ];
         const highlightRules = prepared.highlights.map(
             ({ name, color }) => `::highlight(${name}) {
                 color: transparent;
@@ -373,7 +406,7 @@ export function installRepaintTools() {
             }`,
         );
 
-        return [placeholderRule, ...highlightRules].join('\n');
+        return [...fieldRules, ...highlightRules].join('\n');
     }
 
     window.__stateShots = { ...window.__stateShots, prepareRepaint, repaint };

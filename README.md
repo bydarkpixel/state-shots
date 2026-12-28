@@ -87,7 +87,8 @@ const { summary, pages } = await stateShots(['http://localhost:3000'], { themes:
 - Controls with the same classes and the same look at rest are shown once, with a count. If two of them differ only on hover, use `--select` to check both.
 - States are switched on through the browser's own tools, as in DevTools. Nothing is clicked and no form is sent. Styles added by JavaScript on `mouseenter` do not appear.
 - Disabled controls are shown with their contrast but never fail, because WCAG exempts them.
-- Some controls cannot be measured and are marked for a check by eye: gradient text (`background-clip: text`), buttons with only a picture or an icon font, and controls that move by themselves or are covered by something else.
+- Some controls cannot be measured. They get a warning and are marked for a check by eye: gradient text (`background-clip: text`), buttons with only a picture or an icon font, file fields, list boxes, and controls that move by themselves or are covered by something else.
+- A date or time field is measured with the `color` of the field. A different colour set on `::-webkit-datetime-edit` is not seen.
 - A text field without a focus style is reported, although its blinking cursor may be enough for WCAG.
 - Content inside iframes and shadow DOM is not checked.
 - A clean report is not a full accessibility audit.
