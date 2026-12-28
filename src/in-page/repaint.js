@@ -6,6 +6,7 @@
 export function installRepaintTools() {
     const FIELDS = ['input', 'select', 'textarea'];
     const FIELD_TYPES_WITHOUT_TEXT = ['checkbox', 'radio', 'range', 'color', 'file', 'image'];
+    const BUTTON_TYPES = ['submit', 'reset', 'button'];
     const LONGEST_SAMPLE = 40;
     const LARGEST_ICON = 64;
     const FAINTEST_OPACITY = 0.05;
@@ -64,7 +65,9 @@ export function installRepaintTools() {
         }
 
         const style = getComputedStyle(control);
-        const rect = intersect(getMiddleBand(getFirstLine(control, style)), clip);
+        const line = getFirstLine(control, style);
+        const textLine = BUTTON_TYPES.includes(control.type) ? narrowToText(line, control.value, style) : line;
+        const rect = intersect(getMiddleBand(textLine), clip);
 
         return {
             sample: (control.value || control.placeholder).slice(0, LONGEST_SAMPLE),
@@ -218,6 +221,26 @@ export function installRepaintTools() {
             width: box.width - inset('Left') - inset('Right'),
             height: field.localName === 'textarea' ? Math.min(height, parseFloat(style.fontSize) * 1.2) : height,
         };
+    }
+
+    /** Leaves out the space beside a button label. The background there does not matter. */
+    function narrowToText(line, text, style) {
+        const canvas = document.createElement('canvas').getContext('2d');
+        canvas.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        canvas.letterSpacing = style.letterSpacing;
+
+        const shownText = style.textTransform === 'uppercase' ? text.toUpperCase() : text;
+        const width = Math.min(line.width, canvas.measureText(shownText).width);
+        const space = line.width - width;
+        const isRightToLeft = style.direction === 'rtl';
+        const spaceBefore = {
+            left: 0,
+            right: space,
+            start: isRightToLeft ? space : 0,
+            end: isRightToLeft ? 0 : space,
+        };
+
+        return { ...line, x: line.x + (spaceBefore[style.textAlign] ?? space / 2), width };
     }
 
     /** The middle of a text line: no underlines and no rounding at the edges. */
