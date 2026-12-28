@@ -8,6 +8,7 @@ const STATE_TITLES = { rest: 'Rest', hover: 'Hover', focus: 'Focus', active: 'Pr
 export function renderReport({ createdAt, options, summary, pages }) {
     const css = readFileSync(new URL('./report.css', import.meta.url), 'utf8');
     const problems = summary.problems > 0 ? `<b>${summary.problems} with problems</b>` : 'no problems found';
+    const unchecked = summary.unchecked > 0 ? `, <b>${summary.unchecked} could not be checked</b>` : '';
     const date = createdAt.slice(0, 10);
 
     return `<!doctype html>
@@ -21,7 +22,7 @@ ${css}</style>
 </head>
 <body>
 <h1>state-shots</h1>
-<p class="lead">${summary.controls} controls checked, ${problems}. ${date}, ${options.width}px wide.</p>
+<p class="lead">${summary.controls} controls found, ${problems}${unchecked}. ${date}, ${options.width}px wide.</p>
 <label><input type="checkbox" id="only-problems"> Only show controls with problems</label>
 ${pages.map((page) => renderPage(page, options)).join('\n')}
 </body>

@@ -29,7 +29,8 @@ Page setup
 
 Result
   --out <folder>        where to save (default: ${DEFAULTS.out})
-  --fail                exit with code 1 when problems are found, for CI
+  --fail                for CI: exit with code 1 when problems are found,
+                        2 when a control could not be checked
   --help, --version
 `;
 

@@ -61,7 +61,11 @@ function buildReport(pages, { select, states, themes, width, height }) {
     return {
         createdAt: new Date().toISOString(),
         options: { select, states, themes, width, height },
-        summary: { controls: controls.length, problems: controls.filter(hasIssues).length },
+        summary: {
+            controls: controls.length,
+            problems: controls.filter(hasIssues).length,
+            unchecked: controls.filter(({ isUnchecked }) => isUnchecked).length,
+        },
         pages,
     };
 }
