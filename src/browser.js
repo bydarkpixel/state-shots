@@ -62,6 +62,12 @@ export async function openPage(browser, url, theme, options) {
     }
 
     const page = await context.newPage();
+    const invalidSelector = await page.evaluate(findInvalidSelector, options.hide);
+
+    if (invalidSelector !== undefined) {
+        throw new Error(`--hide: "${invalidSelector}" is not a valid CSS selector`);
+    }
+
     const response = await page.goto(url, { waitUntil: 'load', timeout: options.timeout });
 
     if (response && !response.ok()) {
@@ -85,6 +91,19 @@ function buildPageCss({ hide, css }) {
     const hideCss = hide.length > 0 ? `${hide.join(',')} { display: none !important; }` : '';
 
     return [FREEZE_CSS, hideCss, css].join('\n');
+}
+
+/** Runs inside the page. One invalid selector would switch off the whole rule in the page CSS. */
+function findInvalidSelector(selectors) {
+    return selectors.find((selector) => {
+        try {
+            new CSSStyleSheet().insertRule(`${selector} { display: none; }`);
+
+            return false;
+        } catch {
+            return true;
+        }
+    });
 }
 
 /** Runs inside the page. */
