@@ -37,6 +37,8 @@ npx state-shots ./dist/index.html --select ".btn"       # a file, chosen control
 npx state-shots localhost:3000 --fail                   # exit code 1 on problems, for CI
 ```
 
+An address without `http://` or `https://` opens via http if it is local: `localhost`, `*.localhost`, `*.test`, `0.0.0.0` or a private IP address. All others open via https.
+
 The `state-shots` folder then has:
 
 | File | What it is |

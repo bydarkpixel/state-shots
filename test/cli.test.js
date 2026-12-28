@@ -20,6 +20,40 @@ test('arguments', () => {
     assert.throws(() => readArguments(['example.com', '--states=']), /--states: use rest/);
 });
 
+test('local addresses open via http, all others via https', () => {
+    const localAddresses = [
+        'localhost?x=1',
+        'localhost/a#b',
+        'shop.localhost:3000',
+        'my-app.test',
+        'api.my-app.test/a?x=1',
+        '0.0.0.0:3000',
+        '127.0.0.2',
+        '10.0.0.5:8080',
+        '172.16.0.1',
+        '172.31.255.1/a',
+        '192.168.1.5:3000',
+        '[::1]:3000',
+    ];
+    const publicAddresses = [
+        'example.com',
+        'test.com',
+        'localhost.com',
+        '172.32.0.1',
+        '10.0.0.5.example.com',
+        '8.8.8.8',
+    ];
+
+    assert.deepEqual(
+        readArguments(localAddresses).urls,
+        localAddresses.map((address) => `http://${address}`),
+    );
+    assert.deepEqual(
+        readArguments(publicAddresses).urls,
+        publicAddresses.map((address) => `https://${address}`),
+    );
+});
+
 test('--fail sets the exit code', async () => {
     const folder = createOutputFolder();
 
