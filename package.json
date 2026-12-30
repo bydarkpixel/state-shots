@@ -1,6 +1,6 @@
 {
   "name": "state-shots",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "See every button, link and field on a page in rest, hover, focus, pressed and disabled states, in light and dark theme, with measured WCAG contrast. No Storybook needed.",
   "keywords": [
     "hover",

@@ -3,7 +3,7 @@
 See every button, link and field on a page in every state, in light and dark theme, with measured contrast. No Storybook needed.
 
 ```sh
-npx github:bydarkpixel/state-shots#v0.1.0 https://example.com
+npx state-shots https://example.com
 ```
 
 ![Report: controls in rows, states in columns, contrast under each shot](docs/report.png)
@@ -23,10 +23,10 @@ Contrast is measured on the rendered page, not guessed from CSS. Gradients, phot
 You need Node.js 20 or newer and a browser. An installed Chrome or Edge is used as is. If you have neither, run `npx playwright-core install chromium`.
 
 ```sh
-npm install --save-dev github:bydarkpixel/state-shots#v0.1.0
+npm install --save-dev state-shots
 ```
 
-Then use `npx state-shots` in that project. To try it once without installing, use `npx github:bydarkpixel/state-shots#v0.1.0`.
+Then use `npx state-shots` in that project. To try it once, run the same command without installing.
 
 ## Use
 
